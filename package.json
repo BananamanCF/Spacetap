@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "@fontsource/jersey-10": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "@fontsource/space-mono": "^5.3.1",
+    "astronomy-engine": "^2.1.19",
+    "three": "^0.159.0"
+  },
+  "name": "spacetap",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "test": "node --test",
+    "manage": "node manage.mjs",
+    "catalog": "node build-catalog.mjs"
+  }
+}

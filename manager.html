@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily challenge editor · Spacetap</title>
+<link rel="icon" href="planet.svg">
+<style>
+@font-face{font-family:Space;src:url(fonts/space-grotesk-latin-400-normal.woff2)}
+*{box-sizing:border-box}
+body{color-scheme:dark;margin:0;background:radial-gradient(ellipse at 85% 0,#132844,transparent 60%),#040b15;color:#f0f8ff;min-height:100vh;font:16px Space,sans-serif}
+main{max-width:840px;margin:auto;padding:36px 22px 55px}
+header,.date,footer,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{letter-spacing:2px;font-weight:bold}img{width:40px}header span{color:#85e1ff}
+h1{font-size:clamp(30px,4vw,42px);letter-spacing:-1.5px;margin:28px 0 5px}
+p{color:#b6cbe1;line-height:1.5;margin:0 0 18px}
+.date{margin:24px 0 18px}
+.date label,#mode{color:#8edff9}#mode{margin-left:auto}
+input,button,select{font:inherit;background:#081425;border:1px solid #39506e;border-radius:9px;padding:10px 13px;color:inherit}
+input:focus,select:focus{outline:1px solid #7ce2fb}
+button{cursor:pointer;background:#142a44}
+button:hover:not(:disabled){border-color:#a2e7ff}
+button:disabled{opacity:.5;cursor:default}
+#save{background:#87eaff;color:#021424;font-weight:bold}
+#rows{background:#091525bf;border:1px solid #314259;border-radius:16px;padding:4px 21px}
+.row{display:grid;align-items:center;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);gap:12px;padding:15px 0}
+.row+.row{border-top:1px solid #26394e}
+label{display:block;font-size:14px;color:#a9bed6}
+.row input{display:block;width:100%;margin-top:5px;font-size:16px;color:white;min-width:0}
+.index{color:#8de6ff;font-size:21px}
+.actions{justify-content:flex-end;margin:20px 0 10px}
+#message{color:#9fe8ff;min-height:24px}
+footer{border-top:1px solid #30415a;padding-top:18px}
+footer p{width:100%;font-size:14px}
+@media(max-width:600px){.row{grid-template-columns:30px 1fr}.index{grid-row:span 2}.date label{width:100%}#mode{margin:0}main{padding:20px 14px}}
+</style></head><body><main>
+<header><img src="planet.svg" alt=""> SPACETAP<span>.GG</span></header>
+<h1>Daily challenge editor</h1>
+<p>Choose a day on the Central calendar. Unscheduled days get five automatic picks.</p>
+<div class="date"><label for="day">Challenge date</label><button id="prev" aria-label="Previous day">←</button><input id="day" type="date"><button id="next" aria-label="Next day">→</button><button id="today">Today</button><span id="mode"></span></div>
+<form><div id="rows"></div><datalist id="matches"></datalist>
+<div class="actions"><button type="button" id="auto">Restore automatic</button><button id="save">Save day</button></div></form>
+<p id="message" role="status"></p>
+<footer><label for="overrides">Custom days</label><select id="overrides"></select>
+<p>Saving updates <strong>public/schedule.js</strong> on this computer. Publish that file with your static site to update the public challenge. Editing a live day resets that day’s progress.</p></footer>
+</main>
+<script src="objects.js"></script><script src="catalog.js"></script><script src="schedule.js"></script><script src="daily.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+const form=document.querySelector('form')
+const options=catalog.map(o=>[o.name.toLowerCase(),o])
+let selected,changed=false
+function suggest(e){
+  const query=e.target.value.trim().toLowerCase()
+  const list=el('matches')
+  list.replaceChildren()
+  for(const [key,o] of options){
+    if(!key.includes(query))continue
+    const opt=document.createElement('option')
+    opt.value=o.name;opt.label=o.type;list.append(opt)
+    if(list.childElementCount>=14)break
+  }
+}
+function load(day){
+  if(!validDay(day)||changed&&!confirm('Discard the unsaved edits for this day?')){
+    el('day').value=selected
+    el('overrides').value=''
+    return
+  }
+  selected=day;changed=false
+  el('day').value=day
+  el('mode').textContent=schedule[day]?'Custom':'Automatic'
+  el('message').textContent=''
+  el('auto').disabled=!schedule[day]
+  el('overrides').replaceChildren(new Option('Jump to a date',''),...Object.keys(schedule).sort().map(k=>new Option(k,k)))
+  el('rows').replaceChildren(...dailyRows(day).map(([name,time],i)=>{
+    const row=document.createElement('div')
+    row.className='row'
+    row.innerHTML='<span class="index">0'+(i+1)+'</span><label>Object '+(i+1)+'<input placeholder="Type a name or catalog ID" required list="matches" autocomplete="off"></label><label>Clue time '+(i+1)+' · UTC<input type="datetime-local" min="1900-01-01T00:00" max="2099-12-31T23:59" required></label>'
+    const [target,stamp]=row.querySelectorAll('input')
+    target.value=name;stamp.value=time.slice(0,-1)
+    target.oninput=target.onfocus=suggest
+    return row
+  }))
+}
+form.oninput=()=>{changed=true;el('message').textContent='Unsaved changes'}
+el('day').onchange=()=>load(el('day').value)
+el('overrides').onchange=()=>load(el('overrides').value)
+el('today').onclick=()=>load(dayKey())
+const move=delta=>load(new Date(Date.parse(selected)+delta*86400000).toISOString().slice(0,10))
+el('prev').onclick=()=>move(-1)
+el('next').onclick=()=>move(1)
+async function save(automatic){
+  try{
+    const day=selected
+    const rows=automatic?null:validate(Array.from(document.querySelectorAll('.row'),row=>{
+      const [input,stamp]=row.querySelectorAll('input')
+      const query=input.value.trim().toLowerCase()
+      const match=options.find(([key])=>key===query)
+      return [match?.[1].name,stamp.value+'Z']
+    }))
+    el('save').disabled=true
+    const response=await fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({day,rows,previous:schedule[day]??null})})
+    if(!response.ok)throw Error(await response.text())
+    if(automatic)delete schedule[day]
+    else schedule[day]=rows
+    if(day===selected){
+      changed=false;load(day)
+      el('message').textContent='Saved '+day+' locally. Reload the game to see the new schedule.'
+    }
+  }catch(err){el('message').textContent=err.message}
+  finally{el('save').disabled=false}
+}
+form.onsubmit=e=>{e.preventDefault();save(false)}
+el('auto').onclick=()=>{if(confirm('Remove this day’s custom picks and restore the automatic five?'))save(true)}
+load(dayKey())
+</script></body></html>
