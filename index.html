@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060c15">
+<title>Spacetap.gg — Find your place in the universe</title>
+<link rel="icon" href="planet.svg">
+<link rel="preload" href="fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="silent" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="#ffcf73" stroke="#ffcf73" d="m12 2 3 6.3 7 1-5 5 1.2 7L12 18l-6.2 3.3 1.2-7-5-5 7-1z"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+  <symbol id="center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.7"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+  <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+  <symbol id="move" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></symbol>
+  <symbol id="orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10.8" ry="4.2" transform="rotate(-33 12 12)"/><circle cx="12" cy="12" r="1.2"/><path d="M5 12a7 7 0 0 1 12-5m2 5a7 7 0 0 1-12 5"/></symbol>
+  <symbol id="pointer" viewBox="0 0 24 24"><path d="m4 3 6 18 3-8 8-3Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 0Q13 11 24 12 13 13 12 24 11 13 0 12 11 11 12 0"/></symbol>
+  <symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></symbol>
+  <symbol id="flight" viewBox="0 0 24 24"><path d="M16 3 2 10l7 2 2 7 8-16ZM15 17l-4 4m9-9-3 3"/></symbol>
+</svg>
+<header>
+  <div class="brand"><img src="planet.svg" alt="">SPACETAP<span>.GG</span></div>
+  <div class="stats">
+    <div class="round"><span class="caption">ROUND</span><span id="number">1</span><span class="outof">/ 5</span>
+      <div id="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="score"><svg><use href="#star"/></svg><span id="score">0</span><span class="caption">PTS</span></div>
+  </div>
+  <nav aria-label="Game controls">
+    <button class="square" id="audio" title="Mute sound" aria-label="Mute sound"><svg><use href="#sound"/></svg></button>
+    <button class="square" id="help" title="How to play" aria-label="How to play"><svg><use href="#helpIcon"/></svg></button>
+    <button class="square" id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen"><svg><use href="#full"/></svg></button>
+  </nav>
+</header>
+<main>
+  <canvas id="map" tabindex="0" aria-label="Interactive universe. Drag to orbit, scroll to zoom, click to pin. Keyboard controls are in How to play."></canvas>
+  <canvas id="overlay" aria-hidden="true"></canvas>
+  <section class="prompt" aria-live="polite">
+    <div class="eyebrow"><svg><use href="#spark"/></svg><span id="verb">FIND</span><svg><use href="#spark"/></svg></div>
+    <h1 id="target"></h1>
+    <p class="timestamp"><time id="clue"></time> <span id="quips"></span></p>
+  </section>
+  <div class="map-buttons">
+    <button class="square" id="paths" title="Show orbit paths" aria-label="Show orbit paths" aria-pressed="true"><svg><use href="#orbit"/></svg></button>
+    <button class="square" id="pan" title="Pan instead of orbit" aria-label="Pan mode" aria-pressed="false"><svg><use href="#move"/></svg></button>
+    <div class="pair">
+      <button class="square" id="closer" title="Zoom in (+)" aria-label="Zoom in"><svg><use href="#plus"/></svg></button>
+      <button class="square" id="farther" title="Zoom out (−)" aria-label="Zoom out"><svg><use href="#minus"/></svg></button>
+    </div>
+    <button class="square" id="home" title="Reset view (R)" aria-label="Reset view"><svg><use href="#center"/></svg></button>
+  </div>
+  <div class="scale">
+    <div><span id="zone">Zoom</span><output id="zoom">1.00×</output></div>
+    <input type="range" id="slide" step=".01" min="-11" max="9" value="0" aria-label="Logarithmic zoom">
+  </div>
+  <div class="action">
+    <div id="notice" role="status"></div>
+    <button class="primary" id="lock"><svg><use href="#pin"/></svg>Lock in guess</button>
+    <div class="tips"><span><svg><use href="#orbit"/></svg><span id="dragText">Drag to orbit</span></span><span><svg><use href="#mouse"/></svg><b id="scroll">Scroll</b> to zoom</span><span><svg><use href="#flight"/></svg><b id="double">Double click</b> to fly</span><span><svg><use href="#pointer"/></svg><b id="click">Click</b> to pin</span></div>
+  </div>
+  <section id="feedback" hidden aria-live="polite">
+    <div><h2 id="outcome"></h2><p id="picked"></p><p id="detail"></p></div>
+    <button id="next" class="primary"><span>Next Round</span><svg><use href="#arrow"/></svg></button>
+  </section>
+</main>
+<dialog id="guide">
+  <button class="square close" aria-label="Close help">×</button>
+  <h2>How to play</h2>
+  <p>Five new objects every day at midnight Central. Everyone gets the same five. Start at Earth and pin each target for up to <strong>1,000 points</strong> per round.</p>
+  <h3>Explore</h3>
+  <p>On mobile, drag with one finger to pan and pinch to zoom. On desktop, drag to orbit and scroll to zoom. Double-click or double-tap an object to fly to it. Zoom out to leave Earth. Use the crosshair to return.</p>
+  <h3>Make a guess</h3>
+  <p>Tap anywhere to drop a pin. Tap again to move it, then lock it in. The closer your pin is in 3D space, the more points you earn. Your pin is blue. The answer is gold.</p>
+  <details><summary>Flight controls</summary>
+    <p>The four-arrow button switches between panning and orbiting. You can also right-drag, hold Shift while dragging, or drag with two fingers to pan. The planet button toggles orbit paths.</p>
+    <p>Use WASD to fly, Q and E to descend and ascend, arrow keys to pan, + and − to zoom, and R to reset. Space pins the center and Enter confirms.</p>
+  </details>
+  <details><summary>About this universe</summary>
+    <p>Distances are compressed and objects enlarged for play. Each historical clue sets the Solar System positions. Small-body orbits are approximate. Deep-space objects use approximate distance, right ascension and declination. Catalog stars, galaxies and asteroids can all be guessed. The Milky Way panorama is decorative. Empty-space pins land at the camera’s focus distance.</p>
+    <p>Planet and sky maps by <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, rendered with custom lighting. Some dwarf planet surfaces are illustrative. <a href="CREDITS.txt" target="_blank">Credits and catalog sources</a></p>
+  </details>
+  <button class="primary continue">Got it</button>
+</dialog>
+<dialog id="results">
+  <div class="eyebrow"><svg><use href="#spark"/></svg>DAILY COMPLETE<svg><use href="#spark"/></svg></div>
+  <h2><svg><use href="#star"/></svg><span id="final"></span><small> / 5,000</small></h2>
+  <div id="breakdown"></div>
+  <p class="reset">New challenge at midnight Central</p>
+  <button id="copyScore" class="primary" aria-live="polite">Copy score</button>
+  <textarea id="scoreText" hidden readonly rows="6" aria-label="Select and copy your score"></textarea>
+  <button id="restart" class="primary">Replay today’s five</button>
+</dialog>
+<dialog id="unavailable"><h2>3D graphics unavailable</h2><p>This game needs WebGL. Try a browser with hardware acceleration or another device.</p></dialog>
+<script src="three.min.js"></script>
+<script src="maps.js"></script>
+<script src="astronomy.js"></script>
+<script src="objects.js"></script>
+<script src="catalog.js"></script>
+<script src="schedule.js"></script>
+<script src="daily.js"></script>
+<script src="art.js"></script>
+<script src="field.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
+

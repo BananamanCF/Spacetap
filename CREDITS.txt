@@ -1,0 +1,33 @@
+SPACETAP.GG
+
+Planet and sky textures by Solar System Scope
+https://www.solarsystemscope.com/textures/
+Licensed under Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Maps embedded from the original files include Mercury, Venus atmosphere, Earth day, night and clouds, Mars, Jupiter, Saturn and ring alpha, Uranus, Neptune, Moon, Sun, Stars + Milky Way, and illustrative surfaces for Ceres, Makemake and Eris. The game maps these images onto 3D objects with custom shaders, lighting, rotation, atmospheric effects and color grading. The Moon texture also stands in for Pluto. The Sun texture is recolored for other stars.
+
+Three.js by Three.js authors, MIT license in three-LICENSE.txt.
+Space Grotesk and Space Mono from Fontsource, SIL Open Font License files in fonts/.
+
+
+Astronomy Engine 2.1.19 by Don Cross, MIT license in astronomy.js.
+https://github.com/cosinekitty/astronomy
+
+CATALOG DATA
+
+HYG Database v4.1 by David Nash / Astronexus
+https://github.com/astronexus/HYG-Database/blob/main/hyg/README.md
+The stars in objects.js are a filtered and deduplicated subset with selected names or catalog identifiers, distances converted to light years, and rounded values.
+
+OpenNGC by Mattia Verga
+https://github.com/mattiaverga/OpenNGC
+The galaxies in objects.js are selected entries with positive radial velocity. Coordinates and names are reformatted. Distances are rough estimates derived from velocity assuming 70 km/s/Mpc.
+
+The HYG and OpenNGC source catalogs and the adapted datasets in objects.js are licensed under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Small-body orbital elements from NASA/JPL's Small-Body Database
+https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html
+https://ssd-api.jpl.nasa.gov/doc/sbdb.html
+Elements are rounded and propagated with a simplified two-body model. Positions, distances and apparent sizes in the game are illustrative.
